@@ -1,0 +1,17 @@
+Assunto: Problema com login no sistema
+
+Olá equipe,
+
+Estou enfrentando dificuldades para fazer login no sistema. Quando tento acessar minha conta, recebo uma mensagem de erro dizendo "Credenciais inválidas", mesmo usando a senha correta.
+
+Já tentei:
+- Resetar a senha
+- Limpar o cache do navegador
+- Usar navegadores diferentes
+
+O problema persiste há 2 dias e preciso acessar o sistema urgentemente para finalizar um relatório importante.
+
+Podem me ajudar a resolver isso o mais rápido possível?
+
+Obrigado,
+João Silva

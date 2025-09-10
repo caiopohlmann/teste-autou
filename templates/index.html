@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classificador de Emails IA - AutoU</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px dashed #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #4f46e5;
+            background: #f1f5f9;
+        }
+
+        .upload-section.dragover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .upload-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-option {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-option:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
+        }
+
+        .upload-option.active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .upload-option i {
+            font-size: 2rem;
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .upload-option h3 {
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .upload-option p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: block;
+            padding: 15px 25px;
+            background: #4f46e5;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .file-label:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .file-selected {
+            background: #10b981 !important;
+            border: 2px solid #059669;
+        }
+
+        .file-selected:hover {
+            background: #059669 !important;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            color: #166534;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .file-info i {
+            margin-right: 5px;
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .category-badge {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-right: 20px;
+        }
+
+        .category-produtivo {
+            background: #dcfce7;
+            color: #166534;
+            border: 2px solid #bbf7d0;
+        }
+
+        .category-improdutivo {
+            background: #fef3c7;
+            color: #92400e;
+            border: 2px solid #fde68a;
+        }
+
+        .result-content {
+            margin-bottom: 25px;
+        }
+
+        .result-content h3 {
+            color: #1e293b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-content h3 i {
+            margin-right: 10px;
+            color: #4f46e5;
+        }
+
+        .response-text {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4f46e5;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #374151;
+        }
+
+        .original-text {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #64748b;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #fecaca;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success {
+            background: #f0fdf4;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #bbf7d0;
+            margin-top: 20px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .upload-options {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> Classificador de Emails IA</h1>
+            <p>Classifique emails automaticamente e gere respostas inteligentes</p>
+        </div>
+
+        <div class="main-content">
+            <form id="emailForm" enctype="multipart/form-data">
+                <div class="upload-section" id="uploadSection">
+                    <div class="upload-options">
+                        <div class="upload-option active" id="fileOption">
+                            <i class="fas fa-file-upload"></i>
+                            <h3>Upload de Arquivo</h3>
+                            <p>Envie um arquivo .txt ou .pdf</p>
+                            <input type="file" id="fileInput" class="file-input" accept=".txt,.pdf">
+                            <label for="fileInput" class="file-label" id="fileLabel">
+                                <i class="fas fa-cloud-upload-alt"></i> Escolher Arquivo
+                            </label>
+                            <div class="file-info" id="fileInfo">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="fileName"></span>
+                                <span id="fileSize"></span>
+                            </div>
+                        </div>
+
+                        <div class="upload-option" id="textOption">
+                            <i class="fas fa-keyboard"></i>
+                            <h3>Texto Direto</h3>
+                            <p>Cole o texto do email aqui</p>
+                            <textarea id="textInput" class="text-input" placeholder="Cole o conteúdo do email aqui..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-magic"></i> Classificar Email
+                    </button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processando email com IA...</p>
+                </div>
+
+                <div class="error" id="error"></div>
+                <div class="success" id="success"></div>
+            </form>
+
+            <div class="results" id="results">
+                <div class="result-header">
+                    <div class="category-badge" id="categoryBadge"></div>
+                    <h2 id="categoryTitle"></h2>
+                </div>
+
+                <div class="result-content">
+                    <h3><i class="fas fa-reply"></i> Resposta Sugerida</h3>
+                    <div class="response-text" id="responseText"></div>
+                    <button class="copy-btn" onclick="copyResponse()">
+                        <i class="fas fa-copy"></i> Copiar Resposta
+                    </button>
+                </div>
+
+                <div class="result-content">
+                    <h3><i class="fas fa-envelope"></i> Email Original</h3>
+                    <div class="original-text" id="originalText"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentOption = 'file';
+
+        // Alternar entre opções de upload
+        document.getElementById('fileOption').addEventListener('click', () => {
+            switchOption('file');
+        });
+
+        document.getElementById('textOption').addEventListener('click', () => {
+            switchOption('text');
+        });
+
+        // Feedback visual para seleção de arquivo
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                showFileSelected(file);
+            } else {
+                hideFileSelected();
+            }
+        });
+
+        function switchOption(option) {
+            currentOption = option;
+            
+            // Atualizar visual das opções
+            document.getElementById('fileOption').classList.toggle('active', option === 'file');
+            document.getElementById('textOption').classList.toggle('active', option === 'text');
+            
+            // Limpar campos
+            document.getElementById('fileInput').value = '';
+            document.getElementById('textInput').value = '';
+            
+            // Limpar feedback visual
+            hideFileSelected();
+        }
+
+        function showFileSelected(file) {
+            const fileLabel = document.getElementById('fileLabel');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            // Atualizar label
+            fileLabel.innerHTML = '<i class="fas fa-check"></i> Arquivo Selecionado';
+            fileLabel.classList.add('file-selected');
+            
+            // Mostrar informações do arquivo
+            fileName.textContent = file.name;
+            fileSize.textContent = `(${formatFileSize(file.size)})`;
+            fileInfo.style.display = 'block';
+        }
+
+        function hideFileSelected() {
+            const fileLabel = document.getElementById('fileLabel');
+            const fileInfo = document.getElementById('fileInfo');
+            
+            // Restaurar label original
+            fileLabel.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Escolher Arquivo';
+            fileLabel.classList.remove('file-selected');
+            
+            // Esconder informações do arquivo
+            fileInfo.style.display = 'none';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Drag and drop
+        const uploadSection = document.getElementById('uploadSection');
+        
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'text/plain' || file.type === 'application/pdf') {
+                    document.getElementById('fileInput').files = files;
+                    switchOption('file');
+                    showFileSelected(file);
+                } else {
+                    showError('Tipo de arquivo não suportado. Use .txt ou .pdf');
+                }
+            }
+        });
+
+        // Submissão do formulário
+        document.getElementById('emailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            
+            if (currentOption === 'file') {
+                const file = document.getElementById('fileInput').files[0];
+                if (!file) {
+                    showError('Por favor, selecione um arquivo');
+                    return;
+                }
+                formData.append('file', file);
+            } else {
+                const text = document.getElementById('textInput').value.trim();
+                if (!text) {
+                    showError('Por favor, digite o texto do email');
+                    return;
+                }
+                formData.append('text', text);
+            }
+
+            // Mostrar loading
+            showLoading(true);
+            hideError();
+            hideSuccess();
+            hideResults();
+
+            try {
+                const response = await fetch('/classify', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResults(data);
+                    showSuccess('Email classificado com sucesso!');
+                } else {
+                    showError(data.error || 'Erro ao processar email');
+                }
+            } catch (error) {
+                showError('Erro de conexão. Tente novamente.');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('submitBtn').disabled = show;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function hideSuccess() {
+            document.getElementById('success').style.display = 'none';
+        }
+
+        function showResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const categoryBadge = document.getElementById('categoryBadge');
+            const categoryTitle = document.getElementById('categoryTitle');
+            const responseText = document.getElementById('responseText');
+            const originalText = document.getElementById('originalText');
+
+            // Atualizar categoria
+            categoryBadge.textContent = data.category;
+            categoryBadge.className = `category-badge category-${data.category.toLowerCase()}`;
+            categoryTitle.textContent = `Email ${data.category}`;
+
+            // Atualizar resposta
+            responseText.textContent = data.response;
+
+            // Atualizar texto original
+            originalText.textContent = data.original_text;
+
+            // Mostrar resultados
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function hideResults() {
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function copyResponse() {
+            const responseText = document.getElementById('responseText').textContent;
+            navigator.clipboard.writeText(responseText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                btn.style.background = '#10b981';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#10b981';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
